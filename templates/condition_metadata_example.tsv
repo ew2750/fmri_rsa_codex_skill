@@ -1,0 +1,5 @@
+condition	semantic_category	sequence_position	place	manner	voicing	is_word	response_hand
+word_car	object	1	alveolar	stop	voiced	1	right
+word_dog	animal	2	velar	stop	voiced	1	right
+nonword_paf	nonword	1	bilabial	fricative	voiceless	0	left
+nonword_tib	nonword	2	alveolar	stop	voiceless	0	left

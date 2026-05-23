@@ -1,0 +1,65 @@
+project_name: fmri_rsa_project
+bids_root: /path/to/bids
+fmriprep_root: /path/to/derivatives/fmriprep
+output_root: /path/to/rsa_outputs
+
+subjects:
+  - sub-001
+  - sub-002
+
+task: taskname
+space: MNI152NLin2009cAsym
+
+condition_metadata: data/condition_metadata.tsv
+condition_column: condition
+run_column: run
+
+activity_patterns:
+  source: betas  # betas | first_level_glm | beta_series
+  beta_root: derivatives/betas
+  residual_root: derivatives/residuals
+  use_runwise_betas: true
+
+rdm:
+  neural_distance: crossnobis  # crossnobis | correlation | euclidean
+  descriptor: condition
+  cv_descriptor: run
+  remove_mean: true
+  model_compare_method: spearman  # spearman | pearson | kendall_tau_a | regression
+
+rois:
+  roi_root: derivatives/masks/rois
+  resample_to_beta: true
+  min_voxels: 10
+
+searchlight:
+  enabled: true
+  radius_mm: 7
+  min_voxels: 10
+  batch_size: 64
+  n_jobs: 8
+  cache_rdms_before_comparison: true
+
+inference:
+  group_test: signed_rank  # signed_rank | ttest | permutation
+  correction: fdr
+  alpha: 0.05
+
+models:
+  # Model RDMs are theory-driven. For each model, document:
+  # 1) feature tested, 2) cases/levels, 3) vector encoding, 4) condition-to-feature mapping.
+  - name: semantic
+    type: categorical
+    theoretical_feature: semantic_category
+    column: semantic_category
+    distance: same_0_different_1
+  - name: articulatory
+    type: continuous_features
+    theoretical_feature: articulatory_feature_similarity
+    feature_columns: [place, manner, voicing]
+    distance: correlation
+  - name: embedding_layer8
+    type: computational_embedding
+    theoretical_feature: contextual_semantic_geometry
+    feature_file: derivatives/model_features/layer8_condition_embeddings.npy
+    distance: cosine
